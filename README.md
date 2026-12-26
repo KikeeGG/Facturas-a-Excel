@@ -2,7 +2,7 @@
 
 Aplicación de escritorio que lee las facturas en PDF de una tienda y crea el Excel de ventas del mes, sin copiar los datos a mano.
 
-Está hecha en Java para las facturas simplificadas que genera [Hiboutik](https://www.hiboutik.com).
+Está hecha en Java para las facturas simplificadas que genera Hitboutik.
 
 > Proyecto de portfolio: todas las facturas y datos usados en las pruebas son inventados.
 

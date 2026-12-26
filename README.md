@@ -1,5 +1,7 @@
 # Facturas a Excel
 
+APLICACION COMPLETAMENTE PERSONALIZADA PARA UN CLIENTE
+
 Aplicación de escritorio que lee las facturas en PDF de una tienda y crea el Excel de ventas del mes, sin copiar los datos a mano.
 
 Está hecha en Java para las facturas simplificadas que genera Hitboutik.

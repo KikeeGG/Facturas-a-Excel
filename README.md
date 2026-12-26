@@ -1,37 +1,82 @@
 # Facturas a Excel
 
-Lee facturas simplificadas en PDF (Hiboutik) y genera el Excel mensual de ventas.
+Aplicación de escritorio que lee las facturas en PDF de una tienda y crea el Excel de ventas del mes, sin copiar los datos a mano.
 
-## Abrir en IntelliJ
-File > Open > selecciona la carpeta del repositorio (donde está el `pom.xml`). IntelliJ descargará las librerías solo.
-Necesitas JDK 17 o superior.
-
-## Ejecutar
-Ejecuta la clase `com.horneando.facturas.App` (abre la ventana).
-
-## Crear el .jar
-En IntelliJ: pestaña Maven (derecha) > Lifecycle > `clean` y luego `package`.
-Genera `target/facturas-excel-1.0.0.jar` (incluye las librerías). Prueba: `java -jar target/facturas-excel-1.0.0.jar`
-
-## Crear el .exe (Windows, JDK 17 o superior)
-Con el `.jar` ya generado, ejecuta `packaging\crear-exe.bat` (doble clic o desde la terminal del proyecto).
-Crea la carpeta `dist\FacturasExcel` con `FacturasExcel.exe`, el logo y su propio Java incluido: no hace falta tener Java instalado.
-Para repartirlo, comprime esa carpeta en un `.zip`.
-
-## Crear un instalador (opcional)
-Instala [WiX Toolset 3.14](https://github.com/wixtoolset/wix3/releases) (`wix314.exe`), reabre la terminal y ejecuta `packaging\crear-instalador.bat`.
-Crea `dist\FacturasExcel-1.0.0.exe`: instala sin permisos de administrador, añade acceso directo en el Escritorio y en el menú Inicio, y las versiones futuras actualizan la anterior.
-
-## Avisos
-La ventana separa dos listas:
-- **NO INCLUIDAS:** PDFs que no se han podido leer (IVA distinto de 21/10/0, abonos, facturas completas, totales que no cuadran, IDs repetidos).
-- **REVISAR:** facturas que sí van al Excel pero tienen algo raro (importe negativo, IVA 0% sin curso reconocido, palabras de formación sin clasificar, Bizum con email, varias páginas) y huecos en la numeración o varios meses en el mismo lote.
-
-## Reglas que aplica
-- IVA: lee las líneas "Tipo general 21%", "Tipo reducido 10%" y "Tipo 0%" de cada factura.
-- Canal: texto "Bizum dd/mm ..." = Bizum; "Pedido N email" = Stripe - Woocommerce; solo email = Stripe; nada de lo anterior = mostrador.
-- Formación: "Suscripción" = Suscripción online; "Curso presencial" = Curso presencial; resto = "/".
-- Valida que 21% + 10% + 0% = importe. Si no cuadra, avisa y no incluye esa factura.
-
+Está hecha en Java para las facturas simplificadas que genera [Hiboutik](https://www.hiboutik.com).
 
 > Proyecto de portfolio: todas las facturas y datos usados en las pruebas son inventados.
+
+## Qué hace
+
+- **Lee muchas facturas a la vez**, desde una carpeta o eligiendo los PDF.
+- **Saca los datos de cada una:** fecha, número, importe, IVA (21 %, 10 % y 0 %), canal de venta y si es formación.
+- **Crea un Excel (`.xls`) con el formato ya puesto**, una fila por factura y los totales del mes.
+- **Avisa si algo no cuadra:** facturas repetidas, números que faltan, importes que no suman o meses mezclados.
+
+## Cómo usarla
+
+1. Abre la aplicación. Si aún no la tienes, mira [Instalación](#instalación).
+2. Escribe el **Nº FS del primer PDF del mes** (por ejemplo, `1041`). Sirve para comprobar que no faltan facturas al principio. Es opcional.
+3. Pulsa **1. Elegir carpeta o PDFs…** y selecciona las facturas.
+4. Lee el resumen y los avisos.
+5. Pulsa **2. Generar Excel…** y elige dónde guardarlo.
+
+Al terminar, la aplicación te dice en qué número debería empezar el mes siguiente.
+
+### Qué significan los avisos
+
+| Aviso | Qué significa | Qué hacer |
+|---|---|---|
+| **NO INCLUIDAS** | La factura no está en el Excel: no se ha podido leer, está repetida o no cuadra. | Revisa el PDF y añádela a mano si hace falta. |
+| **REVISAR** | La factura sí está en el Excel, pero tiene algo raro. También avisa de números que faltan. | Comprueba que el dato es correcto. |
+
+## Instalación
+
+Necesitas Windows y un JDK 17 o superior para crear la aplicación. Quien la use después no necesita tener Java.
+
+1. Descarga el proyecto (**Code → Download ZIP**) y ábrelo en IntelliJ.
+2. En la pestaña **Maven → Lifecycle**, ejecuta `clean` y luego `package`.
+3. Haz doble clic en `packaging\crear-exe.bat`.
+
+La aplicación queda en `dist\FacturasExcel\FacturasExcel.exe`. Para llevarla a otro ordenador, copia la carpeta `FacturasExcel` entera.
+
+<details>
+<summary>Crear un instalador</summary>
+
+Instala [WiX Toolset 3.14](https://github.com/wixtoolset/wix3/releases) (`wix314.exe`), vuelve a abrir la terminal y ejecuta `packaging\crear-instalador.bat`.
+
+Se crea `dist\FacturasExcel-1.0.0.exe`, que añade accesos directos en el Escritorio y en el menú Inicio. No necesita permisos de administrador.
+
+</details>
+
+<details>
+<summary>Usarla desde la consola</summary>
+
+Funciona en cualquier sistema con Java 17 o superior, después del paso 2:
+
+```
+java -jar target/facturas-excel-1.0.0.jar carpeta_con_pdfs --salida ventas.xls
+```
+
+Sin argumentos se abre la ventana.
+
+</details>
+
+## Cómo clasifica las ventas
+
+**Canal de venta**, según lo que aparece en la factura:
+
+| En la factura | Canal |
+|---|---|
+| `Bizum` y una fecha | Bizum |
+| `Pedido` y un número | Stripe - Woocommerce |
+| Solo un email | Stripe |
+| Nada de lo anterior | Mostrador |
+
+**Formación:** reconoce "Suscripción" y "Curso presencial". El resto se marca con `/`.
+
+**IVA:** solo admite 21 %, 10 % y 0 %. Si la suma no coincide con el importe, la factura no se incluye y sale un aviso.
+
+## Tecnologías
+
+Java 17, Swing, Maven, [Apache PDFBox](https://pdfbox.apache.org) para leer los PDF y [Apache POI](https://poi.apache.org) para crear el Excel.

@@ -6,6 +6,8 @@ Está hecha en Java para las facturas simplificadas que genera Hitboutik.
 
 > Proyecto de portfolio: todas las facturas y datos usados en las pruebas son inventados.
 
+![Ventana de la aplicación con el resumen de 12 facturas y dos avisos para revisar](docs/ventana.png)
+
 ## Qué hace
 
 - **Lee muchas facturas a la vez**, desde una carpeta o eligiendo los PDF.
